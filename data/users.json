@@ -224,20 +224,20 @@
     "username": "br",
     "passwordHash": "$2b$10$aa.CTCPQ2sDvDUSGzv9vvucj00DtcT9gX9TewAu5nC6E13MP6z.TG",
     "pontosVida": 2000,
-    "estrelasPrata": 5,
+    "estrelasPrata": 9,
     "estrelasOuro": 0,
     "colecao": [
       {
         "id": "c001",
-        "copias": 8
+        "copias": 9
       },
       {
         "id": "c003",
-        "copias": 4
+        "copias": 5
       },
       {
         "id": "c004",
-        "copias": 9
+        "copias": 10
       },
       {
         "id": "c005",

@@ -19,13 +19,13 @@
   },
   {
     "id": "c003",
-    "nome": "Dragão da Força",
+    "nome": "Meteor B. Dragon",
     "tipo": "Monstro",
     "ataque": 2500,
     "defesa": 2000,
     "nivel": 7,
     "raridade": "Rara",
-    "imageURL": "https://images.ygoprodeck.com/images/cards/89631139.jpg"
+    "imageURL": "https://static.wikia.nocookie.net/topstrongest/images/b/ba/Meteor_Black_Dragon.jpg"
   },
   {
     "id": "c004",

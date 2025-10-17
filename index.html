@@ -1,535 +1,613 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Yu-Gi-Oh! Clone</title>
-    <style>
-      /* Estilos Gerais (Mantidos) */
-      body {
-        font-family: Arial, sans-serif;
-        margin: 0;
-        padding: 0;
-        background-color: #333;
-        color: white;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-      }
-      .container {
-        background-color: #222;
-        padding: 30px;
-        border-radius: 10px;
-        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-        width: 90%;
-        max-width: 800px;
-      }
-      h1 {
-        text-align: center;
-        color: gold;
-      }
-      input,
-      button {
-        padding: 10px;
-        margin: 5px 0;
-        border-radius: 5px;
-        border: none;
-        width: 100%;
-        box-sizing: border-box;
-      }
-      button {
-        background-color: gold;
-        color: #222;
-        cursor: pointer;
-        font-weight: bold;
-        transition: background-color 0.3s;
-      }
-      button:hover {
-        background-color: #ffd700;
-      }
 
-      /* Estilos do Jogo (Ajustados) */
-      #game-screen {
-        display: none;
-        text-align: center;
-      }
-      .hand {
-        display: flex;
-        justify-content: center;
-        gap: 10px;
-        min-height: 170px; /* Aumentado para acomodar as cartas */
-        padding: 10px 0;
-        border-top: 2px solid #555;
-        margin-top: 20px;
-      }
-      
-      /* ========================================================== */
-      /* NOVO ESTILO DA CARTA (GRANDE MUDANÇA) */
-      /* ========================================================== */
-      .card {
-        width: 110px; /* Largura ajustada */
-        height: 160px; /* Altura ajustada */
-        background-color: #c99; /* Cor base para Monstro */
-        color: black;
-        border: 2px solid gold;
-        border-radius: 8px;
-        padding: 3px;
-        font-size: 8px;
-        cursor: pointer;
-        transition: transform 0.2s, box-shadow 0.2s;
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        text-align: center;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-        overflow: hidden;
-      }
-      .card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.8);
-      }
-      .card-name {
-        font-weight: bold;
-        margin-bottom: 2px;
-        font-size: 11px;
-        color: #00008b; /* Azul Escuro */
-        background-color: rgba(255, 255, 255, 0.7);
-        padding: 1px 0;
-        border-radius: 3px;
-      }
-      .card-type {
-          font-style: italic;
-          font-size: 9px;
-          margin-bottom: 2px;
-          color: #fff;
-      }
-      .card-image-container {
-        flex-grow: 1; 
-        background-color: #333;
-        border: 1px solid #777;
-        margin: 2px 0;
-        position: relative;
-        height: 80px; /* Altura fixa para a imagem */
-      }
-      .card-image {
-        width: 100%;
-        height: 100%;
-        object-fit: cover; 
-      }
-      .card-stats {
-        /* Stats no rodapé da carta */
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 1px 3px;
-        background-color: #000;
-        color: white;
-        border-radius: 3px;
-        font-size: 10px;
-        margin-top: auto; /* Empurra para o final */
-      }
-      .card-stats > div {
-          white-space: nowrap;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yu-Gi-Oh! Clone</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    /* Estilos Gerais (Mantidos) */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #333;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
 
-      /* Estilos do Campo (Ajustados) */
-      .field {
-        display: flex;
-        justify-content: space-around;
-        padding: 10px;
-        border: 1px solid #555;
-        margin-bottom: 10px;
-      }
-      .monster-zone {
-        width: 110px; /* Largura ajustada para caber a carta */
-        height: 160px; /* Altura ajustada para caber a carta */
-        background-color: #444;
-        border: 1px dashed gold;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        padding: 5px;
-        box-sizing: border-box;
-        overflow: hidden;
-        position: relative;
-      }
-      /* Estilo da carta no campo para representar a posição */
-      .monster-zone .card-in-field {
-          width: 100px;
-          height: 150px;
-          border-radius: 5px;
-          border: 2px solid #fff;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: space-between;
-          padding: 3px;
-          box-sizing: border-box;
-          transition: transform 0.2s, width 0.2s, height 0.2s;
-      }
-      .monster-zone .atk-mode {
-          background-color: #8a3a3a; /* Vermelho escuro para ATK */
-          transform: rotate(0deg);
-      }
-      .monster-zone .def-mode {
-          background-color: #3a8a3a; /* Verde escuro para DEF */
-          transform: rotate(90deg); /* Vira 90 graus para DEF */
-          width: 150px; /* Inverte largura/altura quando deitado */
-          height: 100px;
-          margin-top: 30px; /* Centraliza a carta deitada */
-      }
-      .field-stats {
-          font-size: 10px;
-          color: white;
-          font-weight: bold;
-          text-shadow: 0 0 2px black;
-      }
-      /* Fim dos Novos Estilos de Carta e Campo */
-      /* ========================================================== */
+    .container {
+      background-color: #222;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+      width: 90%;
+      max-width: 800px;
+    }
+
+    h1 {
+      text-align: center;
+      color: gold;
+    }
+
+    input,
+    button {
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 5px;
+      border: none;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      background-color: gold;
+      color: #222;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #ffd700;
+    }
+
+    /* Estilos do Jogo (Ajustados) */
+    #game-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .hand {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      min-height: 170px;
+      padding: 10px 0;
+      border-top: 2px solid #555;
+      margin-top: 20px;
+    }
+
+    /* ========================================================== */
+    /* NOVO ESTILO DA CARTA (GRANDE MUDANÇA) */
+    /* ========================================================== */
+    .card {
+      width: 110px;
+      height: 160px;
+      background-color: #c99;
+      color: black;
+      border: 2px solid gold;
+      border-radius: 8px;
+      padding: 3px;
+      font-size: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.8);
+    }
+
+    .card-name {
+      font-weight: bold;
+      margin-bottom: 2px;
+      font-size: 11px;
+      color: #00008b;
+      background-color: rgba(255, 255, 255, 0.7);
+      padding: 1px 0;
+      border-radius: 3px;
+    }
+
+    .card-type {
+      font-style: italic;
+      font-size: 9px;
+      margin-bottom: 2px;
+      color: #fff;
+    }
+
+    .card-image-container {
+      flex-grow: 1;
+      background-color: #333;
+      border: 1px solid #777;
+      margin: 2px 0;
+      position: relative;
+      height: 80px;
+    }
+
+    .card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-stats {
+      /* Stats no rodapé da carta */
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1px 3px;
+      background-color: #000;
+      color: white;
+      border-radius: 3px;
+      font-size: 10px;
+      margin-top: auto;
+      /* Empurra para o final */
+    }
+
+    .card-stats>div {
+      white-space: nowrap;
+    }
+
+    /* Estilos do Campo (Ajustados) */
+    .field {
+      display: flex;
+      justify-content: space-around;
+      padding: 10px;
+      border: 1px solid #555;
+      margin-bottom: 10px;
+    }
+
+    .monster-zone {
+      width: 110px;
+      height: 160px;
+      background-color: #444;
+      border: 1px dashed gold;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 5px;
+      box-sizing: border-box;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .monster-zone .card-in-field {
+      width: 100px;
+      height: 150px;
+      border-radius: 5px;
+      border: 2px solid #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px;
+      box-sizing: border-box;
+      transition: transform 0.2s, width 0.2s, height 0.2s;
+    }
+
+    .monster-zone .atk-mode {
+      background-color: #8a3a3a;
+      transform: rotate(0deg);
+    }
+
+    .monster-zone .def-mode {
+      background-color: #3a8a3a;
+      transform: rotate(90deg);
+      width: 150px;
+      height: 100px;
+      margin-top: 30px;
+    }
+
+    .field-stats {
+      font-size: 10px;
+      color: white;
+      font-weight: bold;
+      text-shadow: 0 0 2px black;
+    }
+
+    /* Fim dos Novos Estilos de Carta e Campo */
+    /* ========================================================== */
 
 
-      /* Estilos Adicionais (Mantidos) */
-      #game-log {
-        height: 150px;
-        overflow-y: scroll;
-        background-color: #111;
-        padding: 10px;
-        border-radius: 5px;
-        margin-top: 10px;
-        text-align: left;
-        font-size: 12px;
-      }
-      .info-bar {
-        display: flex;
-        justify-content: space-around;
-        margin-bottom: 15px;
-        padding: 10px;
-        background-color: #1a1a1a;
-        border-radius: 5px;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <h1>Yu-Gi-Oh! Clone</h1>
-      <div
-        id="message"
-        style="color: red; text-align: center; margin-bottom: 15px"
-      ></div>
+    /* Estilos Adicionais (Mantidos) */
+    #game-log {
+      height: 150px;
+      overflow-y: scroll;
+      background-color: #111;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 10px;
+      text-align: left;
+      font-size: 12px;
+    }
 
-      <div id="auth-screen">
-        <h2>Acessar / Criar Conta</h2>
-        <input
-          type="text"
-          id="username"
-          placeholder="Nome de Usuário"
-          required
-        />
-        <input type="password" id="password" placeholder="Senha" required />
-        <button onclick="handleAuth('login')">Entrar</button>
-        <button onclick="handleAuth('register')">Criar Nova Conta</button>
-      </div>
+    .info-bar {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 15px;
+      padding: 10px;
+      background-color: #1a1a1a;
+      border-radius: 5px;
+    }
 
-      <div id="lobby-screen" style="display: none">
-        <h2>Bem-vindo, <span id="lobby-username"></span>!</h2>
-        <p>
-          Estrelas Prata: <span id="stars-prata">0</span> | Estrelas Ouro:
-          <span id="stars-ouro">0</span>
-        </p>
-        <h3>Enfrentar I.A.</h3>
-        <select id="ai-level">
-          <option value="FACIL">Fácil (Recompensa Comum, 1 Prata)</option>
-          <option value="MEDIO">Médio (Recompensa Rara, 2 Prata)</option>
-          <option value="DIFICIL">
-            Difícil (Recompensa Super Rara, 3 Ouro)
-          </option>
-        </select>
-        <button onclick="startGame()">Iniciar Partida</button>
-      </div>
+    /* ========================================================== */
+    /* ⭐️ NOVO: BOTÕES DE AÇÃO FLUTUANTES ⭐️ */
+    /* ========================================================== */
+    #floating-actions {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1000;
+    }
 
-      <div id="game-screen">
-        <div class="info-bar">
-          <div id="opponent-pv">IA PV: 2000</div>
-          <div id="opponent-deck">Deck IA: 15</div>
-          <div id="turn-info">Turno: Setup</div>
-        </div>
+    #floating-actions button {
+      width: 50px;
+      height: 50px;
+      padding: 0;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+      font-size: 20px;
+      transition: background-color 0.3s, transform 0.1s;
+    }
 
-        <div id="opponent-field" class="field"></div>
+    /* Estilos específicos para os botões com ícones */
+    #draw-btn {
+      background-color: #007bff;
+      /* Azul para Comprar */
+      color: white;
+    }
 
-        <div id="game-log">Log da Partida:</div>
+    #direct-attack-btn {
+      background-color: #dc3545;
+      /* Vermelho para Ataque Direto */
+      color: white;
+    }
 
-        <div id="player-field" class="field"></div>
+    #end-turn-btn {
+      background-color: gold;
+      /* Amarelo/Ouro para Fim de Turno */
+      color: #222;
+    }
 
-        <div class="info-bar">
-          <div id="player-pv">Seu PV: 2000</div>
-          <div id="player-deck">Seu Deck: 15</div>
-          <div id="player-hand-size">Mão: 5</div>
-        </div>
+    #floating-actions button:disabled {
+      background-color: #555 !important;
+      color: #aaa !important;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
 
-        <div id="player-hand" class="hand"></div>
+    #floating-actions button:not(:disabled):active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
 
-        <div id="game-actions">
-          <button id="draw-btn" onclick="sendDrawCard()" disabled>
-            Comprar Carta
-          </button>
-          <button id="direct-attack-btn" onclick="sendDirectAttack()" disabled>
-            Ataque Direto (PV)
-          </button>
-          <button id="end-turn-btn" onclick="sendEndTurn()" disabled>
-            Fim do Turno
-          </button>
-        </div>
-      </div>
+<body>
+  <div class="container">
+    <h1>Yu-Gi-Oh! Clone</h1>
+    <div id="message" style="color: red; text-align: center; margin-bottom: 15px"></div>
+
+    <div id="auth-screen">
+      <h2>Acessar / Criar Conta</h2>
+      <input type="text" id="username" placeholder="Nome de Usuário" required />
+      <input type="password" id="password" placeholder="Senha" required />
+      <button onclick="handleAuth('login')">Entrar</button>
+      <button onclick="handleAuth('register')">Criar Nova Conta</button>
     </div>
 
-    <script>
-      // CONFIGURAÇÃO
-      const HOST = "localhost";
-      const PORT = 3000;
-      const HTTP_URL = `http://${HOST}:${PORT}`;
-      const WS_URL = `ws://${HOST}:${PORT}`;
+    <div id="lobby-screen" style="display: none">
+      <h2>Bem-vindo, <span id="lobby-username"></span>!</h2>
+      <p>
+        Estrelas Prata: <span id="stars-prata">0</span> | Estrelas Ouro:
+        <span id="stars-ouro">0</span>
+      </p>
+      <h3>Enfrentar I.A.</h3>
+      <select id="ai-level">
+        <option value="FACIL">Fácil (Recompensa Comum, 1 Prata)</option>
+        <option value="MEDIO">Médio (Recompensa Rara, 2 Prata)</option>
+        <option value="DIFICIL">
+          Difícil (Recompensa Super Rara, 3 Ouro)
+        </option>
+      </select>
+      <button onclick="startGame()">Iniciar Partida</button>
+    </div>
 
-      let ws = null;
-      let userId = null;
-      let username = null;
-      let currentGameState = null;
+    <div id="game-screen">
+      <div class="info-bar">
+        <div id="opponent-pv">IA PV: 2000</div>
+        <div id="opponent-deck">Deck IA: 15</div>
+        <div id="turn-info">Turno: Setup</div>
+      </div>
 
-      // NOVO: Rastreia o ID do monstro do jogador selecionado para atacar
-      // AGORA ESTE DEVE RASTREAR O INSTANCE_ID
-      let selectedAttackerId = null;
-      // ELEMENTOS DOM
-      const authScreen = document.getElementById("auth-screen");
-      const lobbyScreen = document.getElementById("lobby-screen");
-      const gameScreen = document.getElementById("game-screen");
-      const messageElement = document.getElementById("message");
-      const gameLog = document.getElementById("game-log");
-      const playerHandElement = document.getElementById("player-hand");
-      const drawButton = document.getElementById("draw-btn");
-      const endTurnButton = document.getElementById("end-turn-btn");
+      <div id="opponent-field" class="field"></div>
 
-      function logMessage(text) {
-        const entry = document.createElement("div");
-        entry.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
-        gameLog.prepend(entry); // Adiciona no topo
+      <div id="game-log">Log da Partida:</div>
+
+      <div id="player-field" class="field"></div>
+
+      <div class="info-bar">
+        <div id="player-pv">Seu PV: 2000</div>
+        <div id="player-deck">Seu Deck: 15</div>
+        <div id="player-hand-size">Mão: 5</div>
+      </div>
+
+      <div id="player-hand" class="hand"></div>
+
+    </div>
+  </div>
+
+  <div id="floating-actions">
+    <button id="draw-btn" onclick="sendDrawCard()" disabled title="Comprar Carta (Fase de Compra)">
+      <i class="fas fa-hand-paper"></i>
+    </button>
+    <button id="direct-attack-btn" onclick="sendDirectAttack()" disabled
+      title="Ataque Direto ao PV (Se o campo estiver vazio)">
+      <i class="fas fa-bullseye"></i>
+    </button>
+    <button id="end-turn-btn" onclick="sendEndTurn()" disabled title="Fim do Turno">
+      <i class="fas fa-arrow-right"></i>
+    </button>
+  </div>
+  <script>
+    // CONFIGURAÇÃO
+    const HOST = "localhost";
+    const PORT = 3000;
+    const HTTP_URL = `http://${HOST}:${PORT}`;
+    const WS_URL = `ws://${HOST}:${PORT}`;
+
+    let ws = null;
+    let userId = null;
+    let username = null;
+    let currentGameState = null;
+
+    // NOVO: Rastreia o ID do monstro do jogador selecionado para atacar
+    // AGORA ESTE DEVE RASTREAR O INSTANCE_ID
+    let selectedAttackerId = null;
+    // ELEMENTOS DOM
+    const authScreen = document.getElementById("auth-screen");
+    const lobbyScreen = document.getElementById("lobby-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const messageElement = document.getElementById("message");
+    const gameLog = document.getElementById("game-log");
+    const playerHandElement = document.getElementById("player-hand");
+    // Mapeamento dos botões para a nova estrutura
+    const drawButton = document.getElementById("draw-btn");
+    const endTurnButton = document.getElementById("end-turn-btn");
+    const directAttackButton = document.getElementById("direct-attack-btn"); // Adicionado
+
+    function logMessage(text) {
+      const entry = document.createElement("div");
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+      gameLog.prepend(entry); // Adiciona no topo
+    }
+
+    function switchScreen(screenId) {
+      authScreen.style.display = "none";
+      lobbyScreen.style.display = "none";
+      gameScreen.style.display = "none";
+      document.getElementById(screenId).style.display = "block";
+      messageElement.textContent = "";
+
+      // NOVO: Esconde as ações flutuantes se não estiver na tela de jogo
+      document.getElementById("floating-actions").style.display = (screenId === "game-screen") ? "flex" : "none";
+    }
+
+    // ==========================================================
+    // 1. AUTENTICAÇÃO (HTTP)
+    // ==========================================================
+
+    async function handleAuth(type) {
+      const uname = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+
+      if (!uname || !pass) {
+        messageElement.textContent = "Preencha usuário e senha.";
+        return;
       }
 
-      function switchScreen(screenId) {
-        authScreen.style.display = "none";
-        lobbyScreen.style.display = "none";
-        gameScreen.style.display = "none";
-        document.getElementById(screenId).style.display = "block";
-        messageElement.textContent = "";
-      }
+      try {
+        const response = await fetch(`${HTTP_URL}/auth/${type}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: uname, password: pass }),
+        });
 
-      // ==========================================================
-      // 1. AUTENTICAÇÃO (HTTP)
-      // ==========================================================
+        const data = await response.json();
+        messageElement.textContent = data.message;
 
-      async function handleAuth(type) {
-        const uname = document.getElementById("username").value;
-        const pass = document.getElementById("password").value;
+        if (response.ok) {
+          userId = data.user.userId;
+          username = data.user.username;
+          document.getElementById("lobby-username").textContent = username;
+          document.getElementById("stars-prata").textContent =
+            data.user.estrelasPrata || 0;
+          document.getElementById("stars-ouro").textContent =
+            data.user.estrelasOuro || 0;
 
-        if (!uname || !pass) {
-          messageElement.textContent = "Preencha usuário e senha.";
-          return;
+          // Conecta ao WebSocket após o sucesso do login/registro
+          connectWebSocket();
+          switchScreen("lobby-screen");
         }
-
-        try {
-          const response = await fetch(`${HTTP_URL}/auth/${type}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username: uname, password: pass }),
-          });
-
-          const data = await response.json();
-          messageElement.textContent = data.message;
-
-          if (response.ok) {
-            userId = data.user.userId;
-            username = data.user.username;
-            document.getElementById("lobby-username").textContent = username;
-            document.getElementById("stars-prata").textContent =
-              data.user.estrelasPrata || 0;
-            document.getElementById("stars-ouro").textContent =
-              data.user.estrelasOuro || 0;
-
-            // Conecta ao WebSocket após o sucesso do login/registro
-            connectWebSocket();
-            switchScreen("lobby-screen");
-          }
-        } catch (error) {
-          console.error("Erro de autenticação:", error);
-          messageElement.textContent = "Erro de conexão com o servidor.";
-        }
+      } catch (error) {
+        console.error("Erro de autenticação:", error);
+        messageElement.textContent = "Erro de conexão com o servidor.";
       }
+    }
 
-      // ==========================================================
-      // 2. WEBSOCKET (CONEXÃO E HANDLERS)
-      // ==========================================================
+    // ==========================================================
+    // 2. WEBSOCKET (CONEXÃO E HANDLERS)
+    // ==========================================================
 
-      function connectWebSocket() {
-        if (ws) ws.close();
+    function connectWebSocket() {
+      if (ws) ws.close();
 
-        ws = new WebSocket(WS_URL);
+      ws = new WebSocket(WS_URL);
 
-        ws.onopen = () => {
-          logMessage("Conexão WebSocket estabelecida.");
-          // Envia o ID de usuário para autenticar a conexão WS
-          ws.send(JSON.stringify({ type: "AUTH_CONNECT", userId }));
-        };
+      ws.onopen = () => {
+        logMessage("Conexão WebSocket estabelecida.");
+        // Envia o ID de usuário para autenticar a conexão WS
+        ws.send(JSON.stringify({ type: "AUTH_CONNECT", userId }));
+      };
 
-        ws.onmessage = (event) => {
-          const data = JSON.parse(event.data);
-          handleWebSocketMessage(data);
-        };
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        handleWebSocketMessage(data);
+      };
 
-        ws.onerror = (error) => {
-          console.error("Erro no WebSocket:", error);
-          logMessage("Erro de conexão WS. Tente recarregar.");
-        };
+      ws.onerror = (error) => {
+        console.error("Erro no WebSocket:", error);
+        logMessage("Erro de conexão WS. Tente recarregar.");
+      };
 
-        ws.onclose = () => {
-          logMessage("Conexão WebSocket fechada.");
-          // Se a conexão fechar durante o jogo, avisar o usuário
-        };
-      }
+      ws.onclose = () => {
+        logMessage("Conexão WebSocket fechada.");
+        // Se a conexão fechar durante o jogo, avisar o usuário
+      };
+    }
 
-      function handleWebSocketMessage(data) {
-        logMessage(`Recebido: ${data.type}`);
+    function handleWebSocketMessage(data) {
+      logMessage(`Recebido: ${data.type}`);
 
-        switch (data.type) {
-          case "STATUS":
-            // Conexão WS autenticada com sucesso.
-            break;
-          case "GAME_START":
-            currentGameState = data.initialState;
-            logMessage(
-              `Partida [${data.gameId}] iniciada contra IA (${data.aiLevel}).`
-            );
-            switchScreen("game-screen");
-            updateGameUI(currentGameState);
-            break;
-          case "GAME_UPDATE":
-            currentGameState = data.state;
-            logMessage(data.message || "Estado do jogo atualizado.");
-            updateGameUI(currentGameState);
-            break;
-          case "GAME_END":
-            logMessage(`PARTIDA ENCERRADA. Vencedor: ${data.winner}.`);
-            alert(data.message);
-            switchScreen("lobby-screen"); // Volta para o lobby
-            break;
-          case "AI_ACTION":
-            logMessage(`IA: ${data.action} (Deck restante: ${data.cardCount})`);
-            break;
-          case "ERROR":
-            logMessage(`ERRO: ${data.message}`);
-            alert(`ERRO: ${data.message}`);
-            break;
-        }
-      }
-
-      // ==========================================================
-      // 3. LOBBY E INÍCIO DE JOGO
-      // ==========================================================
-
-      function startGame() {
-        if (!ws || ws.readyState !== WebSocket.OPEN) {
-          alert("Conexão com o servidor perdida. Tente fazer login novamente.");
-          return;
-        }
-        const aiLevel = document.getElementById("ai-level").value;
-
-        // Envia a mensagem para o backend iniciar a partida
-        ws.send(
-          JSON.stringify({
-            type: "START_AI_GAME",
-            userId,
-            aiLevel,
-          })
-        );
-      }
-
-      // ==========================================================
-      // 4. LÓGICA DO JOGO E INTERFACE
-      // ==========================================================
-
-      function updateGameUI(state) {
-        if (!state) return;
-
-        const isMyTurn = state.currentPlayerId === userId;
-        const isDrawPhase = isMyTurn && state.phase === "DRAW";
-        const isMainPhase = isMyTurn && state.phase !== "DRAW";
-
-        // Atualiza Pontos de Vida e Decks
-        document.getElementById(
-          "player-pv"
-        ).textContent = `Seu PV: ${state.player.pv}`;
-        document.getElementById(
-          "player-deck"
-        ).textContent = `Seu Deck: ${state.player.deckSize}`;
-        document.getElementById(
-          "player-hand-size"
-        ).textContent = `Mão: ${state.player.mao.length}`;
-
-        document.getElementById(
-          "opponent-pv"
-        ).textContent = `IA PV: ${state.opponent.pv}`;
-        document.getElementById(
-          "opponent-deck"
-        ).textContent = `Deck IA: ${state.opponent.deckSize}`;
-
-        document.getElementById("turn-info").textContent = isMyTurn
-          ? "Seu Turno"
-          : "Turno da IA";
-
-        // Habilita/Desabilita botões de ação
-        drawButton.disabled = !isDrawPhase;
-        endTurnButton.disabled = !isMainPhase;
-
-        // NOVO: Habilita o ataque direto se estiver na Main Phase e não houver monstros inimigos
-        document.getElementById("direct-attack-btn").disabled = !(
-          isMainPhase &&
-          selectedAttackerId &&
-          state.opponent.campoMonstro.length === 0
-        );
-
-        // Renderiza a mão do jogador
-        renderHand(state.player.mao);
-
-        // Renderiza o campo
-        renderField(
-          state.player.campoMonstro,
-          document.getElementById("player-field"),
-          true
-        );
-        renderField(
-          state.opponent.campoMonstro,
-          document.getElementById("opponent-field"),
-          false
-        );
-        // ...
-        // Se for a fase de compra e for o seu turno, loga a instrução
-        if (isDrawPhase) {
+      switch (data.type) {
+        case "STATUS":
+          // Conexão WS autenticada com sucesso.
+          break;
+        case "GAME_START":
+          currentGameState = data.initialState;
           logMessage(
-            "Fase de Compra: Clique em 'Comprar Carta' para iniciar seu turno."
+            `Partida [${data.gameId}] iniciada contra IA (${data.aiLevel}).`
           );
-        }
+          switchScreen("game-screen");
+          updateGameUI(currentGameState);
+          break;
+        case "GAME_UPDATE":
+          currentGameState = data.state;
+          logMessage(data.message || "Estado do jogo atualizado.");
+          updateGameUI(currentGameState);
+          break;
+        case "GAME_END":
+          logMessage(`PARTIDA ENCERRADA. Vencedor: ${data.winner}.`);
+          alert(data.message);
+          switchScreen("lobby-screen"); // Volta para o lobby
+          break;
+        case "AI_ACTION":
+          logMessage(`IA: ${data.action} (Deck restante: ${data.cardCount})`);
+          break;
+        case "ERROR":
+          logMessage(`ERRO: ${data.message}`);
+          alert(`ERRO: ${data.message}`);
+          break;
       }
+    }
 
-      // ⭐️ FUNÇÃO DE RENDERIZAÇÃO DE MÃO (ATUALIZADA) ⭐️
-      function renderHand(hand) {
-        playerHandElement.innerHTML = "";
-        hand.forEach((card) => {
-          const cardEl = document.createElement("div");
-          cardEl.className = "card";
-          
-          // Define a cor de fundo baseada no tipo (Ajuste as cores se necessário no CSS)
-          cardEl.style.backgroundColor = card.tipo === "MONSTRO" ? "#c99" : "#3c6"; 
+    // ==========================================================
+    // 3. LOBBY E INÍCIO DE JOGO
+    // ==========================================================
 
-          cardEl.innerHTML = `
+    function startGame() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        alert("Conexão com o servidor perdida. Tente fazer login novamente.");
+        return;
+      }
+      const aiLevel = document.getElementById("ai-level").value;
+
+      // Envia a mensagem para o backend iniciar a partida
+      ws.send(
+        JSON.stringify({
+          type: "START_AI_GAME",
+          userId,
+          aiLevel,
+        })
+      );
+    }
+
+    // ==========================================================
+    // 4. LÓGICA DO JOGO E INTERFACE
+    // ==========================================================
+
+    function updateGameUI(state) {
+      if (!state) return;
+
+      const isMyTurn = state.currentPlayerId === userId;
+      const isDrawPhase = isMyTurn && state.phase === "DRAW";
+      const isMainPhase = isMyTurn && state.phase !== "DRAW";
+
+      // Atualiza Pontos de Vida e Decks
+      document.getElementById(
+        "player-pv"
+      ).textContent = `Seu PV: ${state.player.pv}`;
+      document.getElementById(
+        "player-deck"
+      ).textContent = `Seu Deck: ${state.player.deckSize}`;
+      document.getElementById(
+        "player-hand-size"
+      ).textContent = `Mão: ${state.player.mao.length}`;
+
+      document.getElementById(
+        "opponent-pv"
+      ).textContent = `IA PV: ${state.opponent.pv}`;
+      document.getElementById(
+        "opponent-deck"
+      ).textContent = `Deck IA: ${state.opponent.deckSize}`;
+
+      document.getElementById("turn-info").textContent = isMyTurn
+        ? "Seu Turno"
+        : "Turno da IA";
+
+      // Habilita/Desabilita botões de ação
+      drawButton.disabled = !isDrawPhase;
+      endTurnButton.disabled = !isMainPhase;
+
+      // NOVO: Habilita o ataque direto se estiver na Main Phase e não houver monstros inimigos
+      // ⭐️ Usa a nova variável de referência `directAttackButton`
+      directAttackButton.disabled = !(
+        isMainPhase &&
+        selectedAttackerId &&
+        state.opponent.campoMonstro.length === 0
+      );
+
+      // Renderiza a mão do jogador
+      renderHand(state.player.mao);
+
+      // Renderiza o campo
+      renderField(
+        state.player.campoMonstro,
+        document.getElementById("player-field"),
+        true
+      );
+      renderField(
+        state.opponent.campoMonstro,
+        document.getElementById("opponent-field"),
+        false
+      );
+      // ...
+      // Se for a fase de compra e for o seu turno, loga a instrução
+      if (isDrawPhase) {
+        logMessage(
+          "Fase de Compra: Clique em 'Comprar Carta' para iniciar seu turno."
+        );
+      }
+    }
+
+    // ⭐️ FUNÇÃO DE RENDERIZAÇÃO DE MÃO (MANTIDA) ⭐️
+    function renderHand(hand) {
+      playerHandElement.innerHTML = "";
+      hand.forEach((card) => {
+        const cardEl = document.createElement("div");
+        cardEl.className = "card";
+
+        // Define a cor de fundo baseada no tipo (Ajuste as cores se necessário no CSS)
+        cardEl.style.backgroundColor = card.tipo === "Monstro" ? "#232527" : "#232527";
+
+        cardEl.innerHTML = `
             <div class="card-name">${card.nome}</div>
             <div class="card-type">${card.tipo}</div>
             <div class="card-image-container">
@@ -541,29 +619,29 @@
             </div>
           `;
 
-          // ⭐️ Lógica de clique na MÃO mantida
-          cardEl.onclick = () => handleCardClick(card.instanceId);
-          playerHandElement.appendChild(cardEl);
-        });
-      }
+        // ⭐️ Lógica de clique na MÃO mantida
+        cardEl.onclick = () => handleCardClick(card.instanceId);
+        playerHandElement.appendChild(cardEl);
+      });
+    }
 
-      // ⭐️ FUNÇÃO DE RENDERIZAÇÃO DE CAMPO (ATUALIZADA) ⭐️
-      function renderField(monsters, fieldElement, isPlayerField) {
-        // Limpa o campo (simplificado, apenas monstro)
-        fieldElement.innerHTML = "";
+    // ⭐️ FUNÇÃO DE RENDERIZAÇÃO DE CAMPO (MANTIDA) ⭐️
+    function renderField(monsters, fieldElement, isPlayerField) {
+      // Limpa o campo (simplificado, apenas monstro)
+      fieldElement.innerHTML = "";
 
-        // Preenche as 5 zonas de monstro
-        for (let i = 0; i < 5; i++) {
-          const zone = document.createElement("div");
-          zone.className = "monster-zone";
-          const monster = monsters[i];
+      // Preenche as 5 zonas de monstro
+      for (let i = 0; i < 5; i++) {
+        const zone = document.createElement("div");
+        zone.className = "monster-zone";
+        const monster = monsters[i];
 
-          if (monster) {
-            // Usa as classes de posição para girar a carta
-            const positionClass = monster.position === "ATK" ? "atk-mode" : "def-mode";
-            const statsDisplay = `${monster.ataque || "?"}/${monster.defesa || "?"}`;
-            
-            zone.innerHTML = `
+        if (monster) {
+          // Usa as classes de posição para girar a carta
+          const positionClass = monster.position === "ATK" ? "atk-mode" : "def-mode";
+          const statsDisplay = `${monster.ataque || "?"}/${monster.defesa || "?"}`;
+
+          zone.innerHTML = `
                 <div class="card-in-field ${positionClass}">
                     <div class="field-stats" style="font-size: 11px;">${monster.nome}</div>
                     <div class="card-image-container">
@@ -572,198 +650,202 @@
                     <div class="field-stats">${statsDisplay}</div>
                 </div>
             `;
-            // A cor de fundo da zona é definida pela posição no CSS (atk-mode, def-mode)
+          // A cor de fundo da zona é definida pela posição no CSS (atk-mode, def-mode)
 
-            // NOVO: Adiciona a lógica de clique no campo
-            if (
-              currentGameState &&
-              currentGameState.currentPlayerId === userId
-            ) {
-              if (isPlayerField && monster.position === "ATK") {
-                // Clicar no monstro do jogador em ATK para SELECIONAR ATACANTE
-                // NOVO: Se já atacou, não pode selecionar
-                if (monster.hasAttacked) {
-                  zone.style.opacity = "0.7";
-                  zone.style.border = "1px solid gray";
-                  zone.onclick = null; // Desabilita o clique
-                } else {
-                  // ⭐️ Lógica de seleção de atacante mantida (por instanceId)
-                  zone.onclick = () => handleAttackerSelect(monster.instanceId);
-                  zone.style.cursor = "pointer";
-                  zone.style.border =
-                    selectedAttackerId === monster.instanceId
-                      ? "3px solid white"
-                      : "1px dashed gold";
-                }
-              } else if (!isPlayerField && selectedAttackerId) {
-                // Clicar no monstro da IA para ser o ALVO
-                // ⭐️ Lógica de seleção de alvo mantida (por instanceId)
-                zone.onclick = () =>
-                  sendAttackAction(selectedAttackerId, monster.instanceId);
-                zone.style.cursor = "crosshair";
-                zone.style.border = "3px solid red"; // Alvo Potencial
+          // NOVO: Adiciona a lógica de clique no campo
+          if (
+            currentGameState &&
+            currentGameState.currentPlayerId === userId
+          ) {
+            if (isPlayerField && monster.position === "ATK") {
+              // Clicar no monstro do jogador em ATK para SELECIONAR ATACANTE
+              // NOVO: Se já atacou, não pode selecionar
+              if (monster.hasAttacked) {
+                zone.style.opacity = "0.7";
+                zone.style.border = "1px solid gray";
+                zone.onclick = null; // Desabilita o clique
+              } else {
+                // ⭐️ Lógica de seleção de atacante mantida (por instanceId)
+                zone.onclick = () => handleAttackerSelect(monster.instanceId);
+                zone.style.cursor = "pointer";
+                zone.style.border =
+                  selectedAttackerId === monster.instanceId
+                    ? "3px solid white"
+                    : "1px dashed gold";
               }
+            } else if (!isPlayerField && selectedAttackerId) {
+              // Clicar no monstro da IA para ser o ALVO
+              // ⭐️ Lógica de seleção de alvo mantida (por instanceId)
+              zone.onclick = () =>
+                sendAttackAction(selectedAttackerId, monster.instanceId);
+              zone.style.cursor = "crosshair";
+              zone.style.border = "3px solid red"; // Alvo Potencial
             }
-          } else {
-            zone.textContent = "Zona Vazia";
           }
-          fieldElement.appendChild(zone);
-        }
-      }
-
-      // ==========================================================
-      // 5. ENVIANDO AÇÕES DO JOGADOR
-      // ==========================================================
-
-      function sendDrawCard() {
-        if (
-          currentGameState &&
-          currentGameState.phase === "DRAW" &&
-          currentGameState.currentPlayerId === userId
-        ) {
-          ws.send(
-            JSON.stringify({
-              type: "GAME_ACTION",
-              actionType: "DRAW_CARD",
-            })
-          );
         } else {
-          logMessage("Não é hora de comprar carta.");
+          zone.textContent = "Zona Vazia";
         }
+        fieldElement.appendChild(zone);
       }
+    }
 
-      // O cardId AGORA é o instanceId
-      function handleCardClick(instanceId) {
-        // Lógica para jogar a carta (ex: Monstro em ATK)
-        if (
-          currentGameState &&
-          currentGameState.phase === "MAIN_1" &&
-          currentGameState.currentPlayerId === userId
-        ) {
-          logMessage(`Tentando jogar carta: ${instanceId}`);
-          ws.send(
-            JSON.stringify({
-              type: "GAME_ACTION",
-              actionType: "PLAY_MONSTER",
-              // ⭐️ instanceId é enviado para jogar monstro
-              cardId: instanceId,
-              position: "ATK", // Hardcoded para ATK por enquanto
-            })
-          );
-        } else {
-          logMessage("Aguarde a Fase Principal 1 ou seu turno.");
-        }
-      }
+    // ==========================================================
+    // 5. ENVIANDO AÇÕES DO JOGADOR (MANTIDA)
+    // ==========================================================
 
-      function sendEndTurn() {
-        if (currentGameState && currentGameState.currentPlayerId === userId) {
-          ws.send(
-            JSON.stringify({ type: "GAME_ACTION", actionType: "END_TURN" })
-          );
-        }
-      }
-
-      /**
-       * Define o monstro do jogador que será usado para atacar.
-       * O monsterId AGORA é o instanceId.
-       */
-      function handleAttackerSelect(instanceId) {
-        if (selectedAttackerId === instanceId) {
-          selectedAttackerId = null; // Desselecionar
-          logMessage("Seleção de atacante cancelada.");
-        } else {
-          selectedAttackerId = instanceId;
-          logMessage(
-            `Monstro ${instanceId} selecionado como atacante. Escolha um alvo!`
-          );
-        }
-        // Re-renderiza o campo para mostrar o status de seleção
-        updateGameUI(currentGameState);
-      }
-
-      /**
-       * Envia a ação de ataque ao servidor (Monstro vs. Monstro ou Direto).
-       * attackerId e targetId AGORA são instanceIds.
-       */
-      function sendAttackAction(attackerId, targetId) {
-        if (
-          !currentGameState ||
-          currentGameState.currentPlayerId !== userId ||
-          currentGameState.phase !== "MAIN_1"
-        ) {
-          logMessage("Não é possível atacar agora.");
-          return;
-        }
-
-        if (!attackerId) {
-          logMessage("Nenhum atacante selecionado.");
-          return;
-        }
-
-        logMessage(`Atacando com ${attackerId} o alvo ${targetId}...`);
-
+    function sendDrawCard() {
+      if (
+        currentGameState &&
+        currentGameState.phase === "DRAW" &&
+        currentGameState.currentPlayerId === userId
+      ) {
         ws.send(
           JSON.stringify({
             type: "GAME_ACTION",
-            actionType: "ATTACK",
-            // ⭐️ attackerId e targetId são instanceIds
-            attackerId: attackerId,
-            targetId: targetId,
+            actionType: "DRAW_CARD",
           })
         );
-
-        // Limpa o atacante após enviar a ação (o servidor confirmará a atualização)
-        selectedAttackerId = null;
-        // Re-renderiza o campo imediatamente para remover o destaque
-        updateGameUI(currentGameState);
+      } else {
+        logMessage("Não é hora de comprar carta.");
       }
+    }
 
-      // NOVO: Adicione uma função para atacar diretamente, caso não haja monstros
-      function sendDirectAttack() {
-        if (
-          !currentGameState ||
-          currentGameState.currentPlayerId !== userId ||
-          currentGameState.phase !== "MAIN_1"
-        ) {
-          logMessage("Não é possível atacar agora.");
-          return;
-        }
+    // O cardId AGORA é o instanceId
+    // NOVO CÓDIGO SUGERIDO PARA handleCardClick
+    function handleCardClick(instanceId) {
+      // A carta é jogável APENAS nas fases MAIN_1 e MAIN_2
+      const canPlayCard = currentGameState &&
+        (currentGameState.phase === "MAIN_1" || currentGameState.phase === "MAIN_2") &&
+        currentGameState.currentPlayerId === userId;
 
-        // Verifica se não há monstros no campo do oponente (IA)
-        if (currentGameState.opponent.campoMonstro.length > 0) {
-          logMessage(
-            "Você não pode atacar diretamente o PV enquanto houver monstros no campo inimigo."
-          );
-          return;
-        }
+      if (canPlayCard) {
+        // ⭐️ CORREÇÃO AQUI: Não é mais necessário buscar o objeto 'card' completo
+        // Apenas enviamos o instanceId, e o backend deve validar o tipo de carta (Monstro)
+        logMessage(`Tentando jogar carta (instanceId): ${instanceId}`);
+        ws.send(
+          JSON.stringify({
+            type: "GAME_ACTION",
+            actionType: "PLAY_MONSTER",
+            cardId: instanceId, // ⭐️ AGORA ESTÁ USANDO O PARAMETRO instanceId CORRETAMENTE
+            position: "ATK", // Hardcoded para ATK por enquanto
+          })
+        );
+      } else {
+        // Mensagem de log mais precisa
+        logMessage(`Não é permitido jogar cartas na fase atual (${currentGameState.phase}) ou não é seu turno.`);
+      }
+    }
 
-        if (!selectedAttackerId) {
-          logMessage("Nenhum atacante selecionado para ataque direto.");
-          return;
-        }
+    function sendEndTurn() {
+      if (currentGameState && currentGameState.currentPlayerId === userId) {
+        ws.send(
+          JSON.stringify({ type: "GAME_ACTION", actionType: "END_TURN" })
+        );
+      }
+    }
 
+    /**
+     * Define o monstro do jogador que será usado para atacar.
+     * O monsterId AGORA é o instanceId.
+     */
+    function handleAttackerSelect(instanceId) {
+      if (selectedAttackerId === instanceId) {
+        selectedAttackerId = null; // Desselecionar
+        logMessage("Seleção de atacante cancelada.");
+      } else {
+        selectedAttackerId = instanceId;
         logMessage(
-          `Atacando diretamente com ${selectedAttackerId} o PV do oponente...`
+          `Monstro ${instanceId} selecionado como atacante. Escolha um alvo!`
         );
+      }
+      // Re-renderiza o campo para mostrar o status de seleção
+      updateGameUI(currentGameState);
+    }
 
-        ws.send(
-          JSON.stringify({
-            type: "GAME_ACTION",
-            actionType: "ATTACK",
-            // ⭐️ Enviar selectedAttackerId (que é o instanceId)
-            attackerId: selectedAttackerId,
-            targetId: "OPPONENT_PV", // Target ID configurado no servidor
-          })
-        );
-
-        selectedAttackerId = null;
-        updateGameUI(currentGameState);
+    /**
+     * Envia a ação de ataque ao servidor (Monstro vs. Monstro ou Direto).
+     * attackerId e targetId AGORA são instanceIds.
+     */
+    function sendAttackAction(attackerId, targetId) {
+      if (
+        !currentGameState ||
+        currentGameState.currentPlayerId !== userId ||
+        currentGameState.phase !== "MAIN_1"
+      ) {
+        logMessage("Não é possível atacar agora.");
+        return;
       }
 
-      // Inicializa a tela de autenticação ao carregar
-      document.addEventListener("DOMContentLoaded", () => {
-        switchScreen("auth-screen");
-      });
-    </script>
-  </body>
+      if (!attackerId) {
+        logMessage("Nenhum atacante selecionado.");
+        return;
+      }
+
+      logMessage(`Atacando com ${attackerId} o alvo ${targetId}...`);
+
+      ws.send(
+        JSON.stringify({
+          type: "GAME_ACTION",
+          actionType: "ATTACK",
+          // ⭐️ attackerId e targetId são instanceIds
+          attackerId: attackerId,
+          targetId: targetId,
+        })
+      );
+
+      // Limpa o atacante após enviar a ação (o servidor confirmará a atualização)
+      selectedAttackerId = null;
+      // Re-renderiza o campo imediatamente para remover o destaque
+      updateGameUI(currentGameState);
+    }
+
+    // NOVO: Adicione uma função para atacar diretamente, caso não haja monstros
+    function sendDirectAttack() {
+      if (
+        !currentGameState ||
+        currentGameState.currentPlayerId !== userId ||
+        currentGameState.phase !== "MAIN_1"
+      ) {
+        logMessage("Não é possível atacar agora.");
+        return;
+      }
+
+      // Verifica se não há monstros no campo do oponente (IA)
+      if (currentGameState.opponent.campoMonstro.length > 0) {
+        logMessage(
+          "Você não pode atacar diretamente o PV enquanto houver monstros no campo inimigo."
+        );
+        return;
+      }
+
+      if (!selectedAttackerId) {
+        logMessage("Nenhum atacante selecionado para ataque direto.");
+        return;
+      }
+
+      logMessage(
+        `Atacando diretamente com ${selectedAttackerId} o PV do oponente...`
+      );
+
+      ws.send(
+        JSON.stringify({
+          type: "GAME_ACTION",
+          actionType: "ATTACK",
+          // ⭐️ Enviar selectedAttackerId (que é o instanceId)
+          attackerId: selectedAttackerId,
+          targetId: "OPPONENT_PV", // Target ID configurado no servidor
+        })
+      );
+
+      selectedAttackerId = null;
+      updateGameUI(currentGameState);
+    }
+
+    // Inicializa a tela de autenticação ao carregar
+    document.addEventListener("DOMContentLoaded", () => {
+      switchScreen("auth-screen");
+    });
+  </script>
+</body>
+
 </html>
