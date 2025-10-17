@@ -1,0 +1,46 @@
+[
+  {
+    "id": "c001",
+    "nome": "Soldado Básico",
+    "tipo": "Monstro",
+    "ataque": 1000,
+    "defesa": 800,
+    "nivel": 3,
+    "raridade": "Comum",
+    "imageURL": "https://images.ygoprodeck.com/images/cards/89631139.jpg"
+  },
+  {
+    "id": "c002",
+    "nome": "Cura Rápida",
+    "tipo": "Magia",
+    "efeito": "Ganhe 500 Pontos de Vida.",
+    "raridade": "Comum",
+    "imageURL": "https://images.ygoprodeck.com/images/cards/89631139.jpg"
+  },
+  {
+    "id": "c003",
+    "nome": "Dragão da Força",
+    "tipo": "Monstro",
+    "ataque": 2500,
+    "defesa": 2000,
+    "nivel": 7,
+    "raridade": "Rara",
+    "imageURL": "https://images.ygoprodeck.com/images/cards/89631139.jpg"
+  },
+  {
+    "id": "c004",
+    "nome": "Muro de Ferro",
+    "tipo": "Armadilha",
+    "efeito": "Cancela o próximo ataque inimigo.",
+    "raridade": "Comum",
+    "imageURL": "https://images.ygoprodeck.com/images/cards/89631139.jpg"
+  },
+  {
+    "id": "c005",
+    "nome": "O Selo Ancestral",
+    "tipo": "Magia",
+    "efeito": "O jogador pode comprar 2 cartas.",
+    "raridade": "Super Rara",
+    "imageURL": "https://images.ygoprodeck.com/images/cards/89631139.jpg"
+  }
+]

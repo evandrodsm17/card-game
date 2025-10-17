@@ -1,0 +1,274 @@
+{
+  "uuid-do-usuario-1": {
+    "username": "Jogador123",
+    "passwordHash": "hash-da-senha",
+    "estrelasPrata": 5,
+    "estrelasOuro": 0,
+    "colecao": [
+      {
+        "id": "uuid-da-carta-1",
+        "copias": 3
+      },
+      {
+        "id": "uuid-da-carta-3",
+        "copias": 1
+      }
+    ],
+    "deckAtual": [
+      "uuid-da-carta-1",
+      "uuid-da-carta-2"
+    ]
+  },
+  "b92c5639-4969-4f78-b0b2-320ab75b477c": {
+    "userId": "b92c5639-4969-4f78-b0b2-320ab75b477c",
+    "username": "e",
+    "passwordHash": "DEBUG_HASH",
+    "pontosVida": 2000,
+    "estrelasPrata": 0,
+    "estrelasOuro": 0,
+    "colecao": [
+      {
+        "id": "CARD_001",
+        "copias": 1
+      },
+      {
+        "id": "CARD_002",
+        "copias": 1
+      }
+    ],
+    "deckAtual": [
+      "CARD_001",
+      "CARD_002"
+    ]
+  },
+  "135d5c7c-c3ac-4e55-9e57-c8a1ee0ef220": {
+    "userId": "135d5c7c-c3ac-4e55-9e57-c8a1ee0ef220",
+    "username": "ev",
+    "passwordHash": "DEBUG_HASH",
+    "pontosVida": 2000,
+    "estrelasPrata": 0,
+    "estrelasOuro": 0,
+    "colecao": [
+      {
+        "id": "CARD_001",
+        "copias": 1
+      },
+      {
+        "id": "CARD_002",
+        "copias": 1
+      }
+    ],
+    "deckAtual": [
+      "CARD_001",
+      "CARD_002"
+    ]
+  },
+  "da7c8063-be97-41d3-a3b1-c7e407b9af91": {
+    "userId": "da7c8063-be97-41d3-a3b1-c7e407b9af91",
+    "username": "goc",
+    "passwordHash": "DEBUG_HASH",
+    "pontosVida": 2000,
+    "estrelasPrata": 0,
+    "estrelasOuro": 0,
+    "colecao": [
+      {
+        "id": "c003",
+        "copias": 7
+      },
+      {
+        "id": "c002",
+        "copias": 4
+      },
+      {
+        "id": "c001",
+        "copias": 5
+      },
+      {
+        "id": "c005",
+        "copias": 2
+      },
+      {
+        "id": "c004",
+        "copias": 2
+      }
+    ],
+    "deckAtual": [
+      "c003",
+      "c002",
+      "c003",
+      "c001",
+      "c002",
+      "c001",
+      "c005",
+      "c003",
+      "c002",
+      "c001",
+      "c004",
+      "c004",
+      "c001",
+      "c003",
+      "c005",
+      "c001",
+      "c003",
+      "c003",
+      "c003",
+      "c002"
+    ]
+  },
+  "418bfc29-b60a-4072-b3be-00192d930da7": {
+    "userId": "418bfc29-b60a-4072-b3be-00192d930da7",
+    "username": "mock",
+    "passwordHash": "DEBUG_HASH",
+    "pontosVida": 2000,
+    "estrelasPrata": 0,
+    "estrelasOuro": 0,
+    "colecao": [
+      {
+        "id": "c005",
+        "copias": 4
+      },
+      {
+        "id": "c004",
+        "copias": 1
+      },
+      {
+        "id": "c003",
+        "copias": 7
+      },
+      {
+        "id": "c001",
+        "copias": 5
+      },
+      {
+        "id": "c002",
+        "copias": 3
+      }
+    ],
+    "deckAtual": [
+      "c005",
+      "c005",
+      "c004",
+      "c003",
+      "c001",
+      "c005",
+      "c002",
+      "c002",
+      "c003",
+      "c001",
+      "c002",
+      "c001",
+      "c003",
+      "c001",
+      "c005",
+      "c003",
+      "c003",
+      "c001",
+      "c003",
+      "c003"
+    ]
+  },
+  "ca041cf1-77cf-463d-8b32-b6775d09c896": {
+    "userId": "ca041cf1-77cf-463d-8b32-b6775d09c896",
+    "username": "evandromota",
+    "passwordHash": "DEBUG_HASH",
+    "pontosVida": 2000,
+    "estrelasPrata": 0,
+    "estrelasOuro": 0,
+    "colecao": [
+      {
+        "id": "c003",
+        "copias": 1
+      },
+      {
+        "id": "c005",
+        "copias": 6
+      },
+      {
+        "id": "c001",
+        "copias": 3
+      },
+      {
+        "id": "c004",
+        "copias": 5
+      },
+      {
+        "id": "c002",
+        "copias": 5
+      }
+    ],
+    "deckAtual": [
+      "c003",
+      "c005",
+      "c001",
+      "c001",
+      "c005",
+      "c005",
+      "c004",
+      "c002",
+      "c005",
+      "c004",
+      "c004",
+      "c001",
+      "c002",
+      "c005",
+      "c002",
+      "c002",
+      "c004",
+      "c002",
+      "c004",
+      "c005"
+    ]
+  },
+  "3636b031-263e-425c-9a32-fbc1d931e604": {
+    "userId": "3636b031-263e-425c-9a32-fbc1d931e604",
+    "username": "br",
+    "passwordHash": "$2b$10$aa.CTCPQ2sDvDUSGzv9vvucj00DtcT9gX9TewAu5nC6E13MP6z.TG",
+    "pontosVida": 2000,
+    "estrelasPrata": 5,
+    "estrelasOuro": 0,
+    "colecao": [
+      {
+        "id": "c001",
+        "copias": 8
+      },
+      {
+        "id": "c003",
+        "copias": 4
+      },
+      {
+        "id": "c004",
+        "copias": 9
+      },
+      {
+        "id": "c005",
+        "copias": 2
+      },
+      {
+        "id": "c002",
+        "copias": 2
+      }
+    ],
+    "deckAtual": [
+      "c001",
+      "c003",
+      "c003",
+      "c004",
+      "c001",
+      "c005",
+      "c001",
+      "c001",
+      "c005",
+      "c003",
+      "c001",
+      "c004",
+      "c002",
+      "c004",
+      "c002",
+      "c003",
+      "c004",
+      "c001",
+      "c004",
+      "c004"
+    ]
+  }
+}
